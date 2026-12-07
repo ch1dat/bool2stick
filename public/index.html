@@ -1,26 +1,30 @@
 <!doctype html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bool2Stick</title>
-<meta name="description" content="Bool2Stick: từ biểu thức Boolean vẽ sơ đồ CMOS, tìm đường Euler và vẽ stick diagram.">
+<meta name="description" content="Bool2Stick: Boolean expression → CMOS schematic → Euler path → stick diagram.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <main>
   <header>
-    <h1>Bool2Stick</h1>
-    <p>Boolean → Sơ đồ CMOS → Đường Euler → Stick Diagram</p>
+    <div>
+      <h1>Bool2Stick</h1>
+      <p data-i18n="sub">Boolean → CMOS schematic → Euler path → Stick diagram</p>
+    </div>
+    <label class="langbox"><span data-i18n="lang">Language</span>
+      <select id="lang" aria-label="Language"></select>
+    </label>
   </header>
 
   <section class="box">
-    <input id="expr" type="text" spellcheck="false" autocomplete="off" placeholder="Ví dụ: !(A&B + C&D)" aria-label="Biểu thức Boolean">
-    <button id="go" type="button">Vẽ</button>
+    <input id="expr" type="text" spellcheck="false" autocomplete="off" data-i18n-ph="placeholder" placeholder="Example: !(A&B + C&D)" aria-label="Boolean expression">
+    <button id="go" type="button" data-i18n="draw">Draw</button>
     <div id="chips"></div>
-    <p class="hint">Cú pháp: NOT <code>!A</code> <code>~A</code> <code>A'</code> · AND <code>A&amp;B</code> <code>A*B</code> <code>AB</code> · OR <code>A+B</code> <code>A|B</code> · XOR <code>A^B</code> · ngoặc <code>( )</code>.
-      Biểu thức không có NOT ngoài cùng sẽ được thêm inverter ở ngõ ra.</p>
+    <p class="hint" data-i18n="syntax"></p>
     <div id="err" role="alert"></div>
   </section>
 
@@ -31,32 +35,32 @@
     </section>
 
     <section class="box">
-      <div class="head"><h2>1. Sơ đồ CMOS</h2><button id="dl-sch" type="button">Tải SVG</button></div>
-      <p class="hint">nMOS: AND → nối tiếp, OR → song song. pMOS là mạng đối ngẫu. Tín hiệu trùng tên là cùng một dây.</p>
+      <div class="head"><h2 data-i18n="s1"></h2><button id="dl-sch" type="button" data-i18n="download"></button></div>
+      <p class="hint" data-i18n="s1hint"></p>
       <div class="svgwrap" id="schematic"></div>
     </section>
 
     <section class="box">
-      <h2>2. Đường Euler</h2>
-      <p class="hint">Mục tiêu: tìm <b>một thứ tự cổng</b> sao cho đi lần lượt qua các transistor theo thứ tự đó, cả pMOS lẫn nMOS đều đi liền một mạch, không phải nhấc bút.
-        Khi đó các transistor cạnh nhau dùng chung vùng khuếch tán, và mỗi dải poly cắt qua cả hai hàng.</p>
-      <p class="keys">Trên đồ thị: vòng tròn = nút mạch · đường nối = transistor · số tím = bước trong bảng · viền xanh = điểm bắt đầu · viền cam = điểm kết thúc.</p>
+      <h2 data-i18n="s2"></h2>
+      <p class="hint" data-i18n="s2hint"></p>
+      <p class="keys" data-i18n="s2keys"></p>
       <div id="euler"></div>
     </section>
 
     <section class="box">
-      <div class="head"><h2>3. Stick diagram</h2><button id="dl-stick" type="button">Tải SVG</button></div>
+      <div class="head"><h2 data-i18n="s3"></h2><button id="dl-stick" type="button" data-i18n="download"></button></div>
       <div id="tabs"></div>
       <p id="optnote"></p>
       <div id="gallery"></div>
-      <p class="criteria">Xếp hạng: ít diffusion break (✂) → ít cột (↔) → ít track metal (≡) → dây ngắn hơn (⌇).</p>
-      <div class="bighead"><h3>Phương án đang chọn</h3><span id="chosen"></span></div>
+      <p class="criteria" data-i18n="criteria"></p>
+      <div class="bighead"><h3 data-i18n="chosenTitle"></h3><span id="chosen"></span></div>
       <div class="svgwrap" id="stick"></div>
-      <p class="hint">Stick diagram chỉ minh hoạ cấu trúc. Dây metal trên hình có thể giao nhau.</p>
+      <p class="hint" data-i18n="s3hint"></p>
     </section>
   </div>
 </main>
 <footer>Bool2Stick</footer>
+<script src="js/i18n.js"></script>
 <script src="js/logic.js"></script>
 <script src="js/draw.js"></script>
 <script src="js/app.js"></script>

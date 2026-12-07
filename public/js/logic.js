@@ -2,6 +2,13 @@
 (function (root) {
   'use strict';
 
+  // Errors carry a translation key; the UI turns it into text.
+  function fail(key, params) {
+    const e = new Error(key);
+    e.key = key; e.params = params || {};
+    throw e;
+  }
+
   // ================= Parser =================
   function tokenize(s) {
     const toks = [];
@@ -22,7 +29,7 @@
       if ('^⊕'.includes(c)) { toks.push({ t: 'xor' }); i++; continue; }
       if (c === '(') { toks.push({ t: '(' }); i++; continue; }
       if (c === ')') { toks.push({ t: ')' }); i++; continue; }
-      throw new Error('Ký tự không hợp lệ: "' + c + '"');
+      fail('badChar', { c });
     }
     return toks;
   }
@@ -36,7 +43,7 @@
   function parse(src) {
     src = src.replace(/^\s*[A-Za-z_]\w*\s*=\s*/, '');
     const toks = tokenize(src);
-    if (!toks.length) throw new Error('Biểu thức rỗng');
+    if (!toks.length) fail('empty');
     let pos = 0;
     const peek = () => toks[pos];
     const next = () => toks[pos++];
@@ -78,19 +85,19 @@
     }
     function parsePrimary() {
       const p = next();
-      if (!p) throw new Error('Biểu thức bị thiếu vế (kết thúc đột ngột)');
+      if (!p) fail('eof');
       if (p.t === 'var') return { t: 'var', n: p.v.toUpperCase() };
       if (p.t === '(') {
         const e = parseOr();
         const q = next();
-        if (!q || q.t !== ')') throw new Error('Thiếu dấu ")"');
+        if (!q || q.t !== ')') fail('rparen');
         return e;
       }
-      if (p.t === ')') throw new Error('Thừa dấu ")" hoặc ngoặc rỗng');
-      throw new Error('Cú pháp sai: toán tử đặt sai chỗ');
+      if (p.t === ')') fail('extraRparen');
+      fail('op');
     }
     const e = parseOr();
-    if (pos < toks.length) throw new Error('Thừa ký tự ở cuối biểu thức');
+    if (pos < toks.length) fail('trailing');
     return e;
   }
 
@@ -143,7 +150,7 @@
 
   // Each stage = one static CMOS gate computing NOT(tree). Tree leaves are signals.
   function synthesize(expr) {
-    if (expr.t === 'var') throw new Error('Biểu thức chỉ là một biến, không cần mạch.');
+    if (expr.t === 'var') fail('single');
     const stages = [];
     const cache = new Map();
     let sc = 0;
@@ -204,10 +211,10 @@
       for (const st of syn.stages) {
         const pd = connected(st.nEdges, st.out, 'GND', sig, 'n');
         const pu = connected(st.pEdges, 'VDD', st.out, sig, 'p');
-        if (pd === pu) return { ok: false, why: 'Pull-up/pull-down không bù nhau' };
+        if (pd === pu) return { ok: false, why: 'nc' };
         sig[st.out] = pu ? 1 : 0;
       }
-      if (!!sig.OUT !== evalExpr(expr, sig)) return { ok: false, why: 'Sai bảng chân trị' };
+      if (!!sig.OUT !== evalExpr(expr, sig)) return { ok: false, why: 'tt' };
     }
     return { ok: true };
   }
