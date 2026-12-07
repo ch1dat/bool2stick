@@ -60,3 +60,7 @@ Link: `https://<user>.github.io/bool2stick/`
 ## Đóng góp
 
 Tạo branch, sửa code, chạy `npm test`, rồi mở Pull Request. Workflow `test.yml` sẽ tự chạy test cho PR.
+
+## License
+
+[MIT](LICENSE)

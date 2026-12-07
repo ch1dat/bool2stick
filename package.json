@@ -2,6 +2,7 @@
   "name": "bool2stick",
   "version": "1.0.0",
   "description": "Boolean expression → CMOS schematic → Euler paths → stick diagram (static web app)",
+  "license": "MIT",
   "private": true,
   "scripts": {
     "test": "node --test",
