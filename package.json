@@ -1,0 +1,13 @@
+{
+  "name": "bool2stick",
+  "version": "1.0.0",
+  "description": "Boolean expression → CMOS schematic → Euler paths → stick diagram (static web app)",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "start": "npx --yes serve public"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

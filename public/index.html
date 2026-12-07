@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bool2Stick</title>
+<meta name="description" content="Bool2Stick: từ biểu thức Boolean vẽ sơ đồ CMOS, tìm đường Euler và vẽ stick diagram.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Bool2Stick</h1>
+    <p>Boolean → Sơ đồ CMOS → Đường Euler → Stick Diagram</p>
+  </header>
+
+  <section class="box">
+    <input id="expr" type="text" spellcheck="false" autocomplete="off" placeholder="Ví dụ: !(A&B + C&D)" aria-label="Biểu thức Boolean">
+    <button id="go" type="button">Vẽ</button>
+    <div id="chips"></div>
+    <p class="hint">Cú pháp: NOT <code>!A</code> <code>~A</code> <code>A'</code> · AND <code>A&amp;B</code> <code>A*B</code> <code>AB</code> · OR <code>A+B</code> <code>A|B</code> · XOR <code>A^B</code> · ngoặc <code>( )</code>.
+      Biểu thức không có NOT ngoài cùng sẽ được thêm inverter ở ngõ ra.</p>
+    <div id="err" role="alert"></div>
+  </section>
+
+  <div id="out" hidden>
+    <section class="box">
+      <div id="info"></div>
+      <ol id="stages"></ol>
+    </section>
+
+    <section class="box">
+      <div class="head"><h2>1. Sơ đồ CMOS</h2><button id="dl-sch" type="button">Tải SVG</button></div>
+      <p class="hint">nMOS: AND → nối tiếp, OR → song song. pMOS là mạng đối ngẫu. Tín hiệu trùng tên là cùng một dây.</p>
+      <div class="svgwrap" id="schematic"></div>
+    </section>
+
+    <section class="box">
+      <h2>2. Đường Euler</h2>
+      <p class="hint">Mỗi transistor là một cạnh, mỗi nút (VDD, GND, ngõ ra, nút giữa) là một đỉnh. Đường Euler đi qua mọi cạnh đúng một lần.
+        Thứ tự cổng của nMOS và pMOS phải giống nhau để mỗi dải poly cắt qua cả hai hàng.</p>
+      <p class="keys">Trên đồ thị: số tím = thứ tự bước đi · viền xanh = đỉnh bắt đầu · viền cam = đỉnh kết thúc · nền xanh nhạt = ngõ ra · nền xám = VDD/GND.</p>
+      <div id="euler"></div>
+    </section>
+
+    <section class="box">
+      <div class="head"><h2>3. Stick diagram</h2><button id="dl-stick" type="button">Tải SVG</button></div>
+      <div id="tabs"></div>
+      <p id="optnote"></p>
+      <div id="gallery"></div>
+      <p class="criteria">Xếp hạng: ít diffusion break (✂) → ít cột (↔) → ít track metal (≡) → dây ngắn hơn (⌇).</p>
+      <div class="bighead"><h3>Phương án đang chọn</h3><span id="chosen"></span></div>
+      <div class="svgwrap" id="stick"></div>
+      <p class="hint">Stick diagram chỉ minh hoạ cấu trúc. Dây metal trên hình có thể giao nhau.</p>
+    </section>
+  </div>
+</main>
+<footer>Bool2Stick</footer>
+<script src="js/logic.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
