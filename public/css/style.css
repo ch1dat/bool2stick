@@ -37,14 +37,6 @@ footer { color:#777; font-size:13px; text-align:center; padding:8px 0 24px; }
 .deg { font-family:Consolas, Menlo, monospace; margin-right:6px; }
 .deg.odd { color:#b45309; font-weight:bold; }
 .good { color:#080; } .warn { color:#b45309; }
-.chain { font-family:Consolas, Menlo, monospace; font-size:13px; }
-.chain .nd { font-weight:bold; }
-.chain .ed { color:#c00; margin:0 4px; }
-.chain .ed::before { content:"—"; color:#555; margin-right:2px; }
-.chain .ed::after { content:"→"; color:#555; margin-left:2px; }
-.chain .ed b { color:#7c3aed; margin-right:2px; }
-.chain .ed b::before { content:"("; } .chain .ed b::after { content:")"; }
-.chain .cut { color:#b45309; margin:0 6px; }
 .keys { font-size:13px; color:#555; }
 
 .tab { margin:0 4px 6px 0; }
@@ -60,3 +52,20 @@ footer { color:#777; font-size:13px; text-align:center; padding:8px 0 24px; }
 .metrics { font-size:12px; color:#555; margin-top:4px; }
 .metrics span { margin-right:8px; }
 .bighead { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; }
+
+/* Euler step table */
+.result { margin:6px 0; }
+.result .order { margin:0 6px; }
+table.steps { border-collapse:collapse; margin:10px 0 4px; font-size:14px; }
+table.steps th, table.steps td { border:1px solid #ccc; padding:4px 10px; text-align:left; }
+table.steps th { background:#f3f3f3; font-weight:bold; }
+table.steps td.c { text-align:center; }
+table.steps td.g { color:#c00; font-weight:bold; font-family:Consolas, Menlo, monospace; }
+table.steps tbody tr:hover { background:#fff3e0; }
+table.steps .nd { font-family:Consolas, Menlo, monospace; }
+.cut { color:#b45309; font-size:12px; }
+.graph path.hl { stroke:#ea580c; stroke-width:5; }
+.graph g.hl rect { stroke:#ea580c; stroke-width:2.5; }
+details.why { margin-top:8px; font-size:14px; }
+details.why summary { cursor:pointer; color:#2563eb; }
+details.why ul { margin:4px 0; padding-left:20px; }

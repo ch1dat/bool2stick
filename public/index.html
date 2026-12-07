@@ -38,9 +38,9 @@
 
     <section class="box">
       <h2>2. Đường Euler</h2>
-      <p class="hint">Mỗi transistor là một cạnh, mỗi nút (VDD, GND, ngõ ra, nút giữa) là một đỉnh. Đường Euler đi qua mọi cạnh đúng một lần.
-        Thứ tự cổng của nMOS và pMOS phải giống nhau để mỗi dải poly cắt qua cả hai hàng.</p>
-      <p class="keys">Trên đồ thị: số tím = thứ tự bước đi · viền xanh = đỉnh bắt đầu · viền cam = đỉnh kết thúc · nền xanh nhạt = ngõ ra · nền xám = VDD/GND.</p>
+      <p class="hint">Mục tiêu: tìm <b>một thứ tự cổng</b> sao cho đi lần lượt qua các transistor theo thứ tự đó, cả pMOS lẫn nMOS đều đi liền một mạch, không phải nhấc bút.
+        Khi đó các transistor cạnh nhau dùng chung vùng khuếch tán, và mỗi dải poly cắt qua cả hai hàng.</p>
+      <p class="keys">Trên đồ thị: vòng tròn = nút mạch · đường nối = transistor · số tím = bước trong bảng · viền xanh = điểm bắt đầu · viền cam = điểm kết thúc.</p>
       <div id="euler"></div>
     </section>
 

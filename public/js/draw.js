@@ -171,13 +171,14 @@
       es.forEach((e, i) => {
         const off = (i - (es.length - 1) / 2) * 120;
         const cx = (p1.x + p2.x) / 2 + nx * off, cy = (p1.y + p2.y) / 2 + ny * off;
-        o.push(`<path d="M${p1.x},${p1.y} Q${cx},${cy} ${p2.x},${p2.y}" fill="none" stroke="#94a3b8" stroke-width="2.2"/>`);
-        const lx = (p1.x + p2.x) / 2 + nx * off / 2, ly = (p1.y + p2.y) / 2 + ny * off / 2;
         const st = stepOf.get(e.id);
+        o.push(`<path data-step="${st}" d="M${p1.x},${p1.y} Q${cx},${cy} ${p2.x},${p2.y}" fill="none" stroke="#94a3b8" stroke-width="2.2"/>`);
+        const lx = (p1.x + p2.x) / 2 + nx * off / 2, ly = (p1.y + p2.y) / 2 + ny * off / 2;
         const gw = textW(e.gate, 12);
+        labels.push(`<g data-step="${st}">`);
         labels.push(`<rect x="${lx - 13}" y="${ly - 11}" width="${gw + 32}" height="22" rx="11" fill="#fff" stroke="${C.faint}"/>`);
         labels.push(`<circle cx="${lx}" cy="${ly}" r="9" fill="${C.step}"/>`, txt(lx, ly + 4, st, 11, 'middle', '#fff', true));
-        labels.push(txt(lx + 13, ly + 4, e.gate, 12, 'start', C.poly, true));
+        labels.push(txt(lx + 13, ly + 4, e.gate, 12, 'start', C.poly, true), '</g>');
       });
     }
     const start = slots[0].from, end = slots[slots.length - 1].to;

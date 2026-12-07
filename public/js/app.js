@@ -19,23 +19,23 @@
     return { stage: L.stage, mode: L.mode, order: o.order, nSlots: o.nSlots, pSlots: o.pSlots, m: o.m };
   }
 
-  const nodeCls = n => (n === 'VDD' || n === 'GND') ? 'nd rail' : (n === 'OUT' || /^n\d|^!/.test(n)) ? 'nd out' : 'nd';
-  function chain(slots) {
-    let h = `<span class="${nodeCls(slots[0].from)}">${esc(slots[0].from)}</span>`;
-    slots.forEach((s, i) => {
-      if (s.brk) h += `<span class="cut" title="Diffusion break">✂ ngắt</span><span class="${nodeCls(s.from)}">${esc(s.from)}</span>`;
-      h += `<span class="ed"><b>${i + 1}</b>${esc(s.gate)}</span><span class="${nodeCls(s.to)}">${esc(s.to)}</span>`;
-    });
-    return `<div class="chain">${h}</div>`;
+  const node = n => `<b class="nd">${esc(n)}</b>`;
+
+  // One table, one row per gate: shows that pMOS and nMOS walk through the same gate order.
+  function stepTable(cur) {
+    const cell = s => (s.brk ? '<span class="cut">✂ ngắt, nhảy sang</span> ' : '') + `${node(s.from)} → ${node(s.to)}`;
+    const rows = cur.order.map((g, i) =>
+      `<tr data-step="${i + 1}"><td class="c">${i + 1}</td><td class="c g">${esc(g)}</td><td>${cell(cur.pSlots[i])}</td><td>${cell(cur.nSlots[i])}</td></tr>`).join('');
+    return `<table class="steps"><thead><tr><th>Bước</th><th>Cổng</th><th>pMOS: đi từ → đến</th><th>nMOS: đi từ → đến</th></tr></thead><tbody>${rows}</tbody></table>`;
   }
 
-  function degreeText(info) {
-    const degs = info.degrees.map(([n, d]) => `<span class="deg ${d % 2 ? 'odd' : ''}">${esc(n)}: ${d}</span>`).join('');
+  function degreeText(name, info) {
+    const degs = info.degrees.map(([n, d]) => `<span class="deg ${d % 2 ? 'odd' : ''}">${esc(n)}=${d}</span>`).join(' ');
     let concl;
-    if (info.odd.length === 0) concl = '<span class="good">0 đỉnh bậc lẻ → có <b>chu trình Euler</b> (bắt đầu ở đâu cũng được, kết thúc tại chính đỉnh đó).</span>';
-    else if (info.odd.length === 2) concl = `<span class="good">2 đỉnh bậc lẻ (${info.odd.map(esc).join(', ')}) → có <b>đường Euler</b>, bắt buộc bắt đầu ở một đỉnh lẻ và kết thúc ở đỉnh lẻ còn lại.</span>`;
-    else concl = `<span class="warn">${info.odd.length} đỉnh bậc lẻ → <b>không có đường Euler</b>, buộc phải ngắt diffusion.</span>`;
-    return `<div class="degs">Bậc của từng đỉnh: ${degs}</div><p class="concl">${concl}</p>`;
+    if (info.odd.length === 0) concl = '<span class="good">không có đỉnh bậc lẻ → đi được hết các cạnh (bắt đầu ở đâu cũng được)</span>';
+    else if (info.odd.length === 2) concl = `<span class="good">2 đỉnh bậc lẻ (${info.odd.map(esc).join(', ')}) → đi được hết các cạnh, nhưng phải bắt đầu từ một trong hai đỉnh này</span>`;
+    else concl = `<span class="warn">${info.odd.length} đỉnh bậc lẻ → không thể đi hết các cạnh một mạch, phải ngắt diffusion</span>`;
+    return `<li><b>${name}</b>: bậc đỉnh ${degs} → ${concl}.</li>`;
   }
 
   function optionLabel(L, i) {
@@ -70,26 +70,25 @@
       const sel = L.options.length > 1
         ? `<label class="pick">Phương án: <select data-stage="${i}">${L.options.map((_, k) =>
             `<option value="${k}" ${k === state.sel[i] ? 'selected' : ''}>${esc(optionLabel(L, k))}</option>`).join('')}</select></label>` : '';
-      const banner = L.mode === 'euler'
-        ? `<div class="banner good"><div><div class="lbl">Thứ tự cổng chung cho nMOS và pMOS</div>
-             <div class="order">${cur.order.map(g => `<span class="gate">${esc(g)}</span>`).join('<span class="arrow">→</span>')}</div>
-             <div class="small">Có ${L.commonCount} thứ tự chung khác nhau (đã gộp các thứ tự đảo ngược). Không cần diffusion break.</div></div>${sel}</div>`
-        : `<div class="banner warn"><div><div class="lbl">Không có thứ tự Euler chung — dùng thứ tự</div>
-             <div class="order">${cur.order.map(g => `<span class="gate">${esc(g)}</span>`).join('<span class="arrow">→</span>')}</div>
-             <div class="small">Cần ${cur.m.breaks} diffusion break (chỗ ✂). Đây là số break ít nhất tìm được.</div></div>${sel}</div>`;
-      const net = (title, edges, slots, top, bottom, info) => {
-        const g = CMOSDraw.graph(edges, slots, top, bottom);
-        return `<div class="net"><h4>${title}</h4>
-          <div class="graph">${svgEl(g, true)}</div>
-          ${degreeText(info)}
-          <div class="lbl">Đường đi (số tím = thứ tự đi qua transistor):</div>${chain(slots)}</div>`;
-      };
-      return `<section class="stage"><h3>Tầng ${i + 1} · <code>${esc(L.stage.out)} = NOT(${esc(L.stage.expr)})</code></h3>
-        ${banner}
+      const order = cur.order.map(g => `<span class="gate">${esc(g)}</span>`).join('<span class="arrow">→</span>');
+      const result = L.mode === 'euler'
+        ? `<p class="result">Kết quả: thứ tự cổng <span class="order">${order}</span> <span class="good">✔ giống nhau ở pMOS và nMOS, không cần ngắt diffusion</span></p>`
+        : `<p class="result">Kết quả: thứ tự cổng <span class="order">${order}</span> <span class="warn">⚠ không có thứ tự chung hoàn hảo, cần ${cur.m.breaks} chỗ ngắt diffusion (✂)</span></p>`;
+      const net = (title, edges, slots, top, bottom) =>
+        `<div class="net"><h4>${title}</h4><div class="graph">${svgEl(CMOSDraw.graph(edges, slots, top, bottom), true)}</div></div>`;
+      return `<section class="stage"><h3>Tầng ${i + 1}: <code>${esc(L.stage.out)} = NOT(${esc(L.stage.expr)})</code></h3>
+        ${result}${sel}
+        ${stepTable(cur)}
+        <p class="small">Rê chuột vào một dòng trong bảng để thấy cạnh tương ứng trên đồ thị.</p>
         <div class="grid2">
-          ${net('Mạng kéo lên — pMOS', L.stage.pEdges, cur.pSlots, 'VDD', L.stage.out, L.p)}
-          ${net('Mạng kéo xuống — nMOS', L.stage.nEdges, cur.nSlots, L.stage.out, 'GND', L.n)}
-        </div></section>`;
+          ${net('Đồ thị pMOS (kéo lên)', L.stage.pEdges, cur.pSlots, 'VDD', L.stage.out)}
+          ${net('Đồ thị nMOS (kéo xuống)', L.stage.nEdges, cur.nSlots, L.stage.out, 'GND')}
+        </div>
+        <details class="why"><summary>Vì sao tìm được đường đi này?</summary>
+          <p class="small">Bậc của một đỉnh là số cạnh (transistor) nối vào đỉnh đó. Muốn đi hết mọi cạnh, mỗi cạnh đúng một lần, thì đồ thị phải có 0 hoặc 2 đỉnh bậc lẻ.</p>
+          <ul>${degreeText('pMOS', L.p)}${degreeText('nMOS', L.n)}</ul>
+          ${L.mode === 'euler' ? `<p class="small">Tầng này có ${L.commonCount} thứ tự cổng dùng được cho cả hai mạng (đã gộp các thứ tự đảo ngược). Chọn thứ tự khác ở ô "Phương án" hoặc ở phần 3.</p>` : ''}
+        </details></section>`;
     }).join('');
   }
 
@@ -168,6 +167,14 @@
     const b = e.target.closest('[data-opt]');
     if (b) { state.sel[state.tab] = +b.dataset.opt; renderEuler(); renderStick(); }
   });
+  // Hovering a table row highlights the same step on both graphs.
+  const highlight = (e, on) => {
+    const tr = e.target.closest('tr[data-step]');
+    if (!tr) return;
+    tr.closest('.stage').querySelectorAll(`[data-step="${tr.dataset.step}"]`).forEach(el => el.classList.toggle('hl', on));
+  };
+  $('euler').addEventListener('mouseover', e => highlight(e, true));
+  $('euler').addEventListener('mouseout', e => highlight(e, false));
   $('euler').addEventListener('change', e => {
     const s = e.target.closest('select[data-stage]');
     if (s) { state.sel[+s.dataset.stage] = +s.value; state.tab = +s.dataset.stage; renderEuler(); renderStick(); }
