@@ -69,3 +69,8 @@ table.steps .nd { font-family:Consolas, Menlo, monospace; }
 details.why { margin-top:8px; font-size:14px; }
 details.why summary { cursor:pointer; color:#2563eb; }
 details.why ul { margin:4px 0; padding-left:20px; }
+
+/* Header with language picker */
+header { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; }
+.langbox { font-size:13px; color:#555; display:flex; align-items:center; gap:6px; margin-top:12px; }
+.langbox select { font:14px Arial, Helvetica, sans-serif; padding:3px 6px; }

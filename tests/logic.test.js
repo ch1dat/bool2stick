@@ -2,6 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
+const I18N = require(path.join(__dirname, '..', 'public', 'js', 'i18n.js'));
 const CMOS = require(path.join(__dirname, '..', 'public', 'js', 'logic.js'));
 require(path.join(__dirname, '..', 'public', 'js', 'draw.js'));
 const Draw = globalThis.CMOSDraw;
@@ -61,4 +62,24 @@ test('các hàm vẽ trả về SVG không lỗi', () => {
     const L = r.layouts[0];
     assert.ok(Draw.graph(L.stage.nEdges, L.options[0].nSlots, L.stage.out, 'GND').svg.length > 0);
   }
+});
+
+test('báo lỗi có mã dịch', () => {
+  try { CMOS.build('A$B'); assert.fail('phải báo lỗi'); } catch (e) {
+    assert.equal(e.key, 'badChar');
+    assert.equal(e.params.c, '$');
+  }
+});
+
+test('mọi ngôn ngữ có đủ các khoá như tiếng Anh', () => {
+  const en = Object.keys(I18N.dict.en);
+  for (const [code, d] of Object.entries(I18N.dict)) {
+    const missing = en.filter(k => !(k in d));
+    assert.deepEqual(missing, [], `${code} thiếu: ${missing.join(', ')}`);
+  }
+});
+
+test('mọi mã lỗi và mã kiểm tra đều có bản dịch', () => {
+  for (const k of ['empty', 'badChar', 'eof', 'rparen', 'extraRparen', 'op', 'trailing', 'single']) assert.ok(I18N.dict.en['err.' + k]);
+  for (const k of ['nc', 'tt']) assert.ok(I18N.dict.en['check.' + k]);
 });

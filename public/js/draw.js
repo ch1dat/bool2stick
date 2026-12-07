@@ -7,6 +7,7 @@
     poly: '#dc2626', ndiff: '#16a34a', pdiff: '#f59e0b', metal: '#2563eb', step: '#7c3aed',
     start: '#16a34a', end: '#ea580c',
   };
+  const T = (k, p) => (root.I18N ? root.I18N.t(k, p) : k);
   const FONT = 'ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const ln = (x1, y1, x2, y2, col = C.ink, w = 1.6, extra = '') =>
@@ -15,7 +16,8 @@
   const txt = (x, y, s, size = 12, anchor = 'start', col = C.ink, bold = false) =>
     `<text x="${x}" y="${y}" font-size="${size}" text-anchor="${anchor}" fill="${col}" font-family="${FONT}"${bold ? ' font-weight="700"' : ''}>${esc(s)}</text>`;
   const wrap = (w, h, body) => ({ w, h, svg: `<rect width="${w}" height="${h}" fill="#fff"/>` + body });
-  const textW = (s, size) => String(s).length * size * 0.62;
+  // CJK characters are roughly twice as wide as Latin ones.
+  const textW = (s, size) => [...String(s)].reduce((w, ch) => w + (/[\u2e80-\u9fff\uac00-\ud7af\uff00-\uffef]/.test(ch) ? 1.05 : 0.62), 0) * size;
 
   // Legend laid out in rows so every swatch keeps its name, whatever the width.
   function legend(o, items, x0, y0, maxW) {
@@ -102,7 +104,7 @@
     const o = [];
     parts.forEach((p, idx) => {
       const y = 50, cx = x + p.tx;
-      o.push(txt(x, 20, `Tầng ${idx + 1} → ${p.L.stage.out}`, 12, 'start', C.ink, true));
+      o.push(txt(x, 20, T('d.stage', { n: idx + 1, out: p.L.stage.out }), 12, 'start', C.ink, true));
             o.push(ln(cx - 18, y, cx + 18, y, C.ink, 2.4), ln(cx, y, cx, y + 20), txt(cx + 22, y + 4, 'VDD', 11, 'start', C.dim));
       const pTop = y + 20;
       p.pb.draw(o, x + p.tx - p.pb.tx, pTop);
@@ -121,9 +123,9 @@
     });
     const W = x + 10;
     const items = [
-      { name: 'Tín hiệu vào cổng', swatch: (a, b) => txt(a + 7, b + 9, 'A', 11, 'middle', C.poly, true) },
-      { name: 'Ngõ ra của tầng', swatch: (a, b) => txt(a + 7, b + 9, 'Y', 11, 'middle', C.metal, true) },
-      { name: 'pMOS (có vòng tròn)', swatch: (a, b) => `<circle cx="${a + 7}" cy="${b + 5}" r="4" fill="#fff" stroke="${C.ink}" stroke-width="1.6"/>` },
+      { name: T('leg.in'), swatch: (a, b) => txt(a + 7, b + 9, 'A', 11, 'middle', C.poly, true) },
+      { name: T('leg.out'), swatch: (a, b) => txt(a + 7, b + 9, 'Y', 11, 'middle', C.metal, true) },
+      { name: T('leg.pmos'), swatch: (a, b) => `<circle cx="${a + 7}" cy="${b + 5}" r="4" fill="#fff" stroke="${C.ink}" stroke-width="1.6"/>` },
     ];
     const lo = [];
     const lh = legend(lo, items, 20, H0 + 12, W - 30);
@@ -245,7 +247,7 @@
     o.push(txt(6, pY + 4, 'pMOS', 10, 'start', C.dim), txt(6, nY + 4, 'nMOS', 10, 'start', C.dim));
 
     stagesD.forEach((S, si) => {
-      if (showHeader) o.push(txt(S.startX, 18, `Tầng ${si + 1} → ${S.L.stage.out}`, 11, 'start', C.ink, true));
+      if (showHeader) o.push(txt(S.startX, 18, T('d.stage', { n: si + 1, out: S.L.stage.out }), 11, 'start', C.ink, true));
       if (si > 0) o.push(ln(S.startX - 24, 6, S.startX - 24, gndY + 16, C.faint, 1, 'stroke-dasharray="4 4"'));
       for (const [R, y, col] of [[S.P, pY, C.pdiff], [S.N, nY, C.ndiff]]) {
         R.runs.forEach(([a, b]) => o.push(`<rect x="${a}" y="${y - 12}" width="${b - a}" height="24" fill="${col}" fill-opacity=".5" stroke="${col}" stroke-width="1.5" rx="3"/>`));
@@ -289,14 +291,14 @@
     if (showLegend) {
       const sw = (col, op = '.6') => (a, b) => `<rect x="${a}" y="${b}" width="14" height="10" rx="2" fill="${col}" fill-opacity="${op}" stroke="${col}"/>`;
       const items = [
-        { name: 'Poly (cổng)', swatch: sw(C.poly, '.85') },
-        { name: 'P-diffusion (pMOS)', swatch: sw(C.pdiff) },
-        { name: 'N-diffusion (nMOS)', swatch: sw(C.ndiff) },
-        { name: 'Metal', swatch: sw(C.metal, '1') },
-        { name: 'Contact diffusion–metal', swatch: (a, b) => `<rect x="${a + 2}" y="${b}" width="10" height="10" fill="${C.ink}"/>` },
+        { name: T('leg.poly'), swatch: sw(C.poly, '.85') },
+        { name: T('leg.pdiff'), swatch: sw(C.pdiff) },
+        { name: T('leg.ndiff'), swatch: sw(C.ndiff) },
+        { name: T('leg.metal'), swatch: sw(C.metal, '1') },
+        { name: T('leg.cdm'), swatch: (a, b) => `<rect x="${a + 2}" y="${b}" width="10" height="10" fill="${C.ink}"/>` },
       ];
-      if (stagesD.some(S => S.taps.length)) items.push({ name: 'Contact poly–metal', swatch: (a, b) => `<rect x="${a + 2}" y="${b}" width="10" height="10" fill="#fff" stroke="${C.ink}" stroke-width="1.6"/>` });
-      if (stagesD.some(S => S.P.runs.length > 1 || S.N.runs.length > 1)) items.push({ name: 'Diffusion break', swatch: (a, b) => txt(a + 7, b + 10, '✂', 12, 'middle', C.dim) });
+      if (stagesD.some(S => S.taps.length)) items.push({ name: T('leg.cpm'), swatch: (a, b) => `<rect x="${a + 2}" y="${b}" width="10" height="10" fill="#fff" stroke="${C.ink}" stroke-width="1.6"/>` });
+      if (stagesD.some(S => S.P.runs.length > 1 || S.N.runs.length > 1)) items.push({ name: T('leg.brk'), swatch: (a, b) => txt(a + 7, b + 10, '✂', 12, 'middle', C.dim) });
       H += legend(o, items, 10, gndY + 40, W - 20) + 16;
     }
     return wrap(W, H, o.join(''));
